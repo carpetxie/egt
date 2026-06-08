@@ -1,0 +1,8 @@
+Title
+Authors
+Abstract: A brief summary of your problem and your paper's contributions. 
+Introduction: The background of your paper, should include what your problem is, why it matters, previous research with citations, and a summary of your contributions (This should be the most accessible section of your paper) 
+Results: This is the longest section of your paper and should contain your figures and an introduction of your model. This is where you present your findings. You need to answer "What interesting stuff did you find?". (this is typically ~5 or more pages)  
+Methods: You discuss here how you arrived at your figures i.e. how you got your data, what parameters or assumptions did you make, and what code algorithms did you use.  You also should explain why you chose these things and justify them. You can cite papers for justification. 
+Discussions: Here you discuss your model and results, by summarizing your contributions. How do they impact the broader sciences, what are limitations of your work, and what future directions should researchers pursue? 
+References: this should be a bibliography of all of your sources. 

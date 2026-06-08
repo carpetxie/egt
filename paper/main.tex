@@ -1,0 +1,217 @@
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\graphicspath{{figures/}}
+
+% Paragraph style: no first-line indent, vertical gap between paragraphs.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+
+\begin{document}
+
+\title[Cheat or Integrity]{An Agentic Simulation of Evolutionary Game Theory}
+
+\author[1,*]{\fnm{Jeffrey} \sur{Xie}}
+\author[1]{\fnm{Annika} \sur{Amrhein}}
+\author[1]{\fnm{Andrew} \sur{Chou}}
+\author[1]{\fnm{Katherine} \sur{Marine}}
+
+\affil[1]{\orgname{Dartmouth College}}
+
+\affil[*]{\text{Corresponding author: jx.28@dartmouth.edu}}
+
+\abstract{As AI advances and becomes more proficient at completing tasks and assignments, the number of students deciding whether to use it or to work honestly on each assignment is growing. We model that problem using evolutionary game theory in a game in which each student chooses between working honestly and covert AI use, professors choose different penalty and detection parameters, and a social graph is generated between students to outline positive or negative influences on students from their peers. We then compare two different ways of reasoning about the same classroom: a model created from evolutionary game theory math and formulas and a population of AI student agents who are never allowed to see the payoff matrix to create fair interactions and imitate a real classroom as closely as possible. Across five enforcement regimes, the evolutionary game theory model largely matches the expectations given by the math, while the results from the generative-agent classroom converge in some regimes and diverge sharply in others. The most interesting divergences appear when personality and social heterogeneity matter most: under lenient enforcement, some agents refuse to cheat even when they face no consequences for doing so, and under fuzzy policing, the language-model classroom is more stable than the bistable prediction from the math. This project, however, has a farther-reaching contribution than just showing the differences between pure math predictions and language model interactions. In some policy settings, the penalties faced by the students are met with expected interactions; however, in others, the gap between mathematical and agent-based outcomes underlines the importance of acknowledging human heterogeneity, as the decisions of students are not solely reliant on their environment.}
+
+\maketitle
+
+\section{Introduction}\label{sec:introduction}
+
+Due to the accessibility of AI, the average student faces a recurring decision every time they receive an assignment: do they work the problem themselves or task an LLM to do it? The choice is not one solely created by the student. They heard one friend say they ``just had Chat do it,'' watched another be taken aback by such a statement, and noticed that another friend had been punished due to their last assignment getting flagged as AI by the professor. The next course of action for this student depends on their own conscience as well as all the separate experiences from their friends.
+
+Across each term, the choices made by the student and their friends co-evolve. A classroom that begins evenly mixed with cheaters and honest students, depending on the individual choices made by each student, may spread toward widespread cheating, widespread honesty, or a mixed environment where some students always cheat while others do not. Which outcome appears depends on the classroom environment the professor creates, the connections and conversations among students, and the thought process used by each student to decide their next course of action.
+
+The classroom structure especially matters and is evident through new literature being released on the subject. Weber-Wulff et al.\ found that AI detectors can produce false positive rates above 10\%, which means enforcement is costly even for students that choose not to cheat \cite{weberwulff2023testing}. Cotton et al.\ reported that peer cheating was the strongest predictor of a student's own AI use, meaning that if their classmates cheat, a culture of AI use is likely to be created \cite{cotton2024chatting}. Mollick and Mollick argued that course design and transparency matter as much as punishment for cheaters \cite{mollick2023assigning}. Those sources explain why the problem matters on a larger scale. However, our paper asks a slightly different question: once those incentives created by the professors and social pressures from fellow classmates are in place, what equilibrium will a classroom settle into?
+
+Evolutionary game theory is an excellent way to gauge that question. It tells us, given parameters such as a certain payoff matrix and a population structure, what stable strategies will persist. Simultaneously, recent work on generative AI agents suggests that LLM-driven populations work well to reproduce social behaviors over time such as would be found in a real classroom, taking note to not show the mathematics directly to the agents to keep their responses as natural as possible as per their personalities and interactions with other agents \cite{park2023generative}. We use both mathematical and generative approaches to compute the same problem. Rather than opting for real data by surveying students, we enforce mathematical parameters across enforcement regimes, derive the evolutionary game theory prediction for each different regime, and then simulate the same regimes with 25 Park-style generative agents acting as students in a classroom environment who reason in natural language and are never allowed to see the payoff matrix.
+
+Our main contributions are shown in four different ways. First, we frame student cheating with AI use as a two-strategy evolutionary game on a small-world friendship graph. Second, we derive replicator predictions for five different classroom environments with differing enforcement regimes that span across all four standard $2\times2$ dynamics classes. Third, we create a classroom full of generative agents and test agents who reason from stored memories, reflections on their actions as well as their peer and professor's actions in the classroom, and social observations outside of the classrooms on whether they converge to the same outcomes as the model using purely evolutionary game theory. Finally, we study the mismatches between the two ``brains'' to ask a methodological question: can parameter sweep modeling substitute for surveying for real data, and when do the individual choices of each student do the work instead?
+
+\section{Results}\label{sec:results}
+
+We keep the same classroom environment across both the EGT and simulation methods, and the only thing that changes is the decision-making mechanism itself. With the math model, students update their actions based strictly on payoff. In the agent simulation, students act as Park-style agents who take information from their surroundings and use that information to decide whether they should cheat or work honestly. By holding the environment constant, we are able to isolate the question of how the reasoning and decision-making process of the LLM agents compares to a pure mathematical model.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig1_trajectories.pdf}
+\caption{Cooperation fraction $x_H$ over time, by regime. Solid lines are the mean across seeds and the bands show the range. The dashed black line is the EGT analytical prediction.}
+\label{fig:trajectories}
+\end{figure}
+
+Figure~\ref{fig:trajectories} shows that the trajectories separate naturally into three behavioral classes. Under baseline and strict enforcement, honesty is dominant, and under peer pressure, honesty levels are still high. We find the two most interesting regimes are lenient, where the LLM population refuses to collapse into near-total cheating due to the individual personas, and \emph{fuzzy policing}, where the mathematical system becomes highly sensitive to the initial state.
+
+\begin{table}[t]
+\centering
+\small
+\caption{These are the final week cooperation fractions, averaged across five seeds. The EGT column gives the well-mixed replicator benchmark from the same initial condition $x_H(0)=0.5$.}
+\label{tab:summary}
+\begin{tabular}{lccccc}
+\toprule
+Regime & Dynamics & EGT $x_H^\ast$ & Math sim & LLM sim & $|\Delta|$ \\
+\midrule
+Lenient & C-dominant & 0.00 & 0.06 $\pm$ 0.05 & 0.54 $\pm$ 0.06 & 0.48 \\
+Baseline & H-dominant & 1.00 & 0.84 $\pm$ 0.09 & 0.89 $\pm$ 0.08 & 0.05 \\
+Strict & H-dominant & 1.00 & 1.00 $\pm$ 0.00 & 0.98 $\pm$ 0.02 & 0.02 \\
+Fuzzy policing & bistable & 1.00 & 0.36 $\pm$ 0.33 & 0.68 $\pm$ 0.08 & 0.32 \\
+Peer pressure (honor) & coexistence & 0.93 & 0.73 $\pm$ 0.11 & 0.78 $\pm$ 0.10 & 0.06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:summary} shows that the math brain behaves similarly to the EGT benchmark in every regime, with some deviation expected to be introduced by running on a structured population instead of a perfectly mixed one. This is interesting because we notice that the replicator equation assumes uniform interaction, while our classroom operates on a small-world friendship graph, so we cannot expect the same convergence between homogenous and heterogeneous population interactions.
+
+We find the strongest positive result is that the LLM brain converges toward the same qualitative equilibria as the mathematical system in three out of five regimes. In \emph{baseline}, the final honesty levels differ by only $0.05$; in \emph{strict}, by $0.02$; and in \emph{peer pressure}, by $0.06$. This agreement is important because the LLM agents never observe the payoff matrix directly. They are not explicitly optimizing the equation or reverse-engineering the incentives to try and hack rewards. Instead, they receive only natural-language observations from their environment and still end up at the same equilibrium predicted by the formal model.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{fig2_parity.pdf}
+\caption{Parity plot of simulated week-15 cooperation $x_H$ against the EGT-predicted long-run $x_H^\ast$, for both the math brain (blue) and the Park-style LLM agents (red). Points on the dashed identity line indicate exact agreement with the analytical prediction; the math brain sits on or just below it, while the LLM agents depart most under lenient and fuzzy-policing enforcement.}
+\label{fig:parity}
+\end{figure}
+
+The cases where the two systems disagree are arguably even more informative. Under \emph{lenient} enforcement, cheating becomes dominant and the population should converge toward almost universal cheating. The math brain behaves exactly as expected, ending at $x_H = 0.06$. However, the LLM brain instead stabilizes near $x_H = 0.54$, creating nearly a fifty-point gap from the mathematical prediction.
+
+Reading the agent reflections gives insight into why this occurs. Personas such as Aiyana, Cora, and Keiko reject cheating because they see it as a moral conflict to their intrinsic values, not because the payoff is unfavorable. In other words, their behavior is identity-driven rather than incentive-driven. These agents then end up creating an honesty floor that survives even in environments where incentives alone would predict a collapse.
+
+This changes the interpretation of policy. A pure payoff model treats students with identical incentives as interchangeable. However, in the LLM agent model, some students behave as moral holdouts, some as risk-minimizers, and some as opportunists. Once that heterogeneity exists, even a relatively small cluster of intrinsically honest students can anchor enough of the network to prevent the classroom from collapsing into universal cheating. Thus, our finding is not just that the LLM differs from the mathematical model, but that the direction of the difference is interpretable and arguably more socially plausible than a model that assumes an interchangeable population of students.
+
+The second major divergence happens under \emph{fuzzy policing}. In this regime, the detector has a high false-positive rate, so honest students face enforcement risk as well. EGT classifies the system as bistable, meaning that depending on initialization, the classroom should drift toward either mostly honest or mostly cheating behavior. You can see this clearly in the math brain, which shows large seed-to-seed variance ($\sigma = 0.33$). The LLM brain, however, settles around $x_H = 0.68 \pm 0.08$ with substantially lower variance. In other words, the LLM classroom behaves far more path-independently in a regime where the mathematical system is strongly path-dependent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\linewidth]{fig3_divergence.pdf}
+\caption{Per-regime divergence $|x_H^{\text{math}} - x_H^{\text{LLM}}|$ at the final week. The two dominating regimes are lenient enforcement, where personas create an honesty floor, and fuzzy policing, where the LLM population is more stable than the bistable mathematical prediction.}
+\label{fig:divergence}
+\end{figure}
+
+The result from the fuzzy-policing environment is especially interesting from a practical perspective. A bistable EGT system effectively says that the result depends on where the system starts, and while analytically correct, it is not always operationally satisfying. The LLM population absorbs part of that uncertainty into persona-level behavior and produces a much narrower outcome distribution. For an instructor reasoning about likely classroom culture under an unreliable detector, a narrower prediction may actually be more actionable, even if the mathematical analysis itself is cleaner.
+
+The final network visualization also emphasizes this point. Figure~\ref{fig:network} shows the friendship graph in the lenient regime during the final week. In the math brain, honesty survives only as a tiny local cluster sustained through mutual reinforcement. In the LLM brain, honest students remain distributed throughout the graph because persona partially substitutes for local strategic support. In the mathematical classroom, honest students need surrounding honest neighbors in order to survive. However, as you can see in the LLM classroom, some honest students persist simply because they are the kind of people who refuse to defect.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig4_network.pdf}
+\caption{Friendship graph at the final week in the lenient regime (blue = honest, red = covert AI). The two brains run on the same graph and seed, but the math brain converges toward near-total cheating while the LLM brain preserves persona-driven dissenters.}
+\label{fig:network}
+\end{figure}
+
+Taken together, our results highlight the important discrepancies in reasoning and decision-making between an LLM agent simulation and a pure mathematical model. From the different regimes, we can see that generative agents are capable of approximating EGT dynamics. However, the regimes where they fail to match are precisely the regimes where human heterogeneity should matter most. When incentives are clear and social norms align, both brains converge toward the same behavior. However, the two systems differ when incentives conflict with identity, fear, or distrust of enforcement.
+
+\section{Methods}\label{sec:methods}
+
+For our game theory model, we consider a population of $N=25$ in a classroom, modeled by a Watts--Strogatz small-world graph with mean degree $k=4$ and rewiring probability $p=0.3$ \cite{watts1998collective}. We chose this small-world graph because real friendships within a classroom are neither fully symmetrical like a perfect lattice nor fully random. True classroom environments contain tight clusters representing friend groups, with a few long-range ties that connect different clusters of friend groups together. Though found via limited research, we believe the Watts--Strogatz graph is the perfect graph to model such an environment given our provided timeframe. We model the evolution of two strategies over $T=15$ iterations: $H$ for honest work or $C$ for covert AI use.
+
+Our $2\times2$ payoff matrix represents pairwise interactions:
+\begin{equation}
+A = \begin{pmatrix} a & b \\ c & d \end{pmatrix},
+\end{equation}
+where rows represent the focal student and columns represent the neighbor. This is built off the donation-game template and the pairwise payoff structure standard in evolutionary game theory \cite{nowak2006five}. Let
+\begin{equation}
+g = (\text{cheat\_bonus})(1-\alpha) - (\text{penalty})\alpha
+\end{equation}
+be the expected gain from cheating, where $\alpha$ is detector accuracy, and let
+\begin{equation}
+f = (\text{penalty})\beta
+\end{equation}
+be the false-positive cost borne by an honest student when the detector has false-positive rate $\beta$. Hence, the four cells are
+\begin{equation}
+\begin{aligned}
+a &= \text{base} + \text{peer\_bonus}, \\
+b &= \text{base} + \text{peer\_bonus} - \text{envy} - f, \\
+c &= \text{base} + g, \\
+d &= \text{base} + g - \text{peer\_degradation}.
+\end{aligned}
+\end{equation}
+We use $a$ to indicate mutual honesty where both parties do not cheat. $b$ shows a penalty the honest student receives when they watch someone else gain unfairly. This is the analog to envy. $c$ shows the expected value of cheating against an honest neighbor, weighed by the chance of being caught, and $d$ subtracts an additional social cost when there is mutual cheating. This is to simulate the effects of a deteriorating classroom environment in which everyone is cheating.
+
+\begin{table}[t]
+\centering
+\small
+\caption{We show the parameter values by various regimes. Across all regimes, we set constant values: base$=0.60$, envy$=0.05$, and peer\_bonus$=0.15$ fixed.}
+\label{tab:params}
+\begin{tabular}{lccccc}
+\toprule
+Regime & cheat\_bonus & penalty & $\alpha$ (detect) & $\beta$ (FP) & peer\_degrade \\
+\midrule
+Lenient & 0.50 & 0.10 & 0.20 & 0.02 & 0.10 \\
+Baseline & 0.50 & 0.50 & 0.50 & 0.05 & 0.10 \\
+Strict & 0.50 & 1.50 & 0.80 & 0.05 & 0.10 \\
+Fuzzy policing & 0.50 & 0.70 & 0.40 & 0.40 & 0.10 \\
+Peer pressure & 0.50 & 0.30 & 0.40 & 0.05 & 0.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We chose five global parameters that span four class dynamics. \emph{Lenient} follows a small penalty and a weak detector. Intuitively, we expect covert AI use to dominate. \emph{Baseline} and \emph{strict} raise enforcement. \emph{Fuzzy policing} uses a detector with a high false-positive rate. \emph{Peer pressure} raises the social cost of mutual cheating.
+
+For the benchmark, we use the standard replicator equation \cite{maynardsmith1982evolution, hofbauer1998evolutionary}
+\begin{equation}
+\label{eq:replicator}
+\dot{x}_H = x_H(1-x_H)\big[(a-b-c+d)x_H + (b-d)\big],
+\end{equation}
+where $x_H$ is the fraction of honest students. We find that when an interior fixed point exists, it lies at
+\begin{equation}
+x^\ast = \frac{d-b}{a-b-c+d}.
+\end{equation}
+This gives us the well-mixed EGT prediction.
+
+The \emph{math brain} then places those payoffs on the friendship graph and applies a payoff-weighted imitation update rule \cite{hofbauer1998evolutionary}. Every week, all students play the pairwise game against their neighbor, and we accumulate the total payoff for each student:
+\begin{equation}
+\pi_i = \sum_{j \in N(i)} A_{s_i s_j}.
+\end{equation}
+After we have our accumulated payoffs, each student samples a random neighbor $j$ and copies that neighbor's strategy with probability $\max(0,\pi_j-\pi_i)/\Delta_{\max}$, where $\Delta_{\max}$ is the largest payoff gap across edges in that round. This update mimics the idea of ``retain your strategy or copy a neighbor's, weighted by payoff''. This mathematical framework keeps the imitation rule simple without having to introduce extra parameters. Moreover, it follows an intuitive understanding of how a human would take another's strategy based on their payoff.
+
+We now turn to the \emph{LLM brain}. We build our generative classroom model after the generative-agent architecture of Park et al.\ \cite{park2023generative}, adapted to the setting of a classroom.
+
+Each student is a detailed persona that varies in major, GPA, year, and risk tolerance toward AI. These personas were themselves drafted by an LLM. For more robustness, it would be more useful to simulate additional classrooms for stronger convergence, or to have a psychologist with expert understanding of human characteristics in modern classroom settings write such personas.
+
+From the Park architecture, every agent has a memory stream of timestamped observations. This includes their recent actions, qualitative thoughts on grade signals, information on neighbors being flagged by detectors, and occasionally leaked information about their peers' cheating. Every three weeks, the agent performs a reflection step that compresses recent memories into two or three higher-level beliefs. For each iteration, given its persona, recent memories, reflections, the professor's announcement, and what is visible about neighbors, the agent compiles this information and outputs either $H$ or $C$ with a one-sentence rationale.
+
+One caveat is that we purposefully do not use the planning module from the original Park architecture. This is because our action space consists of only the binary choice $\{H, C\}$. We also ensure that the agents never see the payoff matrix. If they did, we could expect the agents to p-hack (reward hack), where the agents themselves calculate the optimal choices to take. This follows reality, where we as humans do not know the precise payoff matrices for our every action. Moreover, they never receive numerical utilities, EGT labels, or the matrix entries $a,b,c,d$. The agents are only given prompts such as ``my grade this week felt above average'' or ``Maya was flagged by the detector last week.''
+
+The model behind the agents is xAI's Grok (\texttt{grok-3-mini}) API. We cached the responses so that results can be replicated. The full experiment had $5$ regimes, $5$ random seeds, $25$ agents, and $15$ weeks, resulting in about $12{,}000$ LLM calls. Multiple seeds were used because both the graph process and the visibility of social events can materially affect finite populations, especially in the bistable regime.
+
+The code and results can be found at \url{https://github.com/carpetxie/egt.git}. You may follow the \texttt{README.md} to replicate the results if you like.
+
+\section{Discussions}\label{sec:discussion}
+
+The goal of this project is not to compare the effectiveness of various methodologies. In reality, evolutionary game theory is a model of simulation. Often, the verification of simulation cannot be executed without statistics compared to the ground truth state of the world. In a world of confounding effects, latent variables, and counterfactuals, a \textit{true} simulation is compoundingly difficult to display.
+
+Instead, we wish to show how various nearly orthogonal methodologies converge on \textit{the same} results. If two orthogonal methods give the same results, then one ought to believe in the validity of the outcome. We suggest that under the right conditions, payoff-based reasoning and natural language social reasoning land in the same place.
+
+The broader implication is more methodological. Mathematical parameter sweeps are powerful because they are fast, interpretable, and simple to classify. They tell us where the equilibria are, how many there are, and what should happen in the limit. However, in gaining simplicity, they trade off for heterogeneity. It is simple and within distribution to calculate homogeneous interactions, but difficult to predict heterogeneous ones. The degree to which this matters differs across regimes. In our lenient regime, that erasure matters most. A small set of categorical non-cheaters creates a stable honesty floor that the payoff matrix alone cannot express. In that kind of system, there is a significant gap between an EGT prediction and a generative-agent simulation.
+
+We have clear limitations in this project. We use one LLM backend, \texttt{grok-3-mini}, and another model might produce different convergence speeds or different degrees of persona stability. We use a Watts--Strogatz graph rather than a measured classroom network, so real-world community structure and degree variation are abstracted away. Our payoff function compresses a complicated reality into a small number of parameters, and real cheating behavior also depends on various factors: assignment design, course norms, and what students believe enforcement will look like in practice \cite{mollick2023assigning}. Moreover, there is a non-exhaustive list of latent variables that would be practically impossible to account for. In effect, our model is a proxy of reality. Finally, because we do not use survey data, but instead use intuition to generate the parameters, we cannot claim that our personal distribution matches any specific real classroom.
+
+For future work, we would use survey data or observational data to calibrate our parameters. We would have to plan extensively to avoid confounding variables such as a student's tendency to not report honestly to a survey about cheating. A second direction would be to test model robustness across different LLM backends and across richer network topologies beyond the simple Watts--Strogatz graph.
+
+Overall, we treated student AI use as a two-strategy evolutionary game on a small-world friendship graph, derived predictions for five regimes, and then ran a generative-agent classroom on the same environment without exposing the agents to the underlying math. In three regimes, the two brains converge. In two, they do not, and they diverge for heterogeneous reasons. Our final takeaway for the paper is that mathematical and agent-based models are not redundant tools, but are rather orthogonal tools that reveal what kind of social system we are actually studying.
+
+\bibliography{refs}
+
+\end{document}
